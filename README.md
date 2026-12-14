@@ -4,7 +4,7 @@ It installs drivers and hardware specific configuration for
 the Intel and Nvidia based MSI vector laptop using a nix os flake.
 
 It boots to terminal with the root `/` directory mounted
-to a tmpfs ramdisk.
+to a tmpfs ramdisk. The default password is `refresh`.
 
 ## Style Guide
 
