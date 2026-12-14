@@ -1,4 +1,7 @@
 # Nix package config reference: https://mynixos.com/
+#
+# Follows: https://nixos.wiki/wiki/Impermanence
+#
 (
   {
     config,
@@ -76,14 +79,14 @@
       ];
     };
 
-    fileSystems."/nix" = {
-      device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
-      fsType = "ext4";
-    };
-
     fileSystems."/boot" = {
       device = "/dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c";
       fsType = "vfat";
+    };
+
+    fileSystems."/nix" = {
+      device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
+      fsType = "ext4";
     };
 
     # -------------------------- USER
@@ -190,5 +193,38 @@
     # -------------------------- MISC
 
     services.logind.settings.Login.HandleLidSwitch = "poweroff";
+
+    # -------------------------- PERSISTENT DIRECTORIES
+
+    imports = [
+      "${builtins.fetchTarball "https://github.com/nix-community/impermanence/archive/master.tar.gz"}/nixos.nix"
+    ];
+
+    environment.persistence."/nix/persist/system" = {
+      hideMounts = true;
+      directories = [
+        "/var/log"
+        "/var/lib/bluetooth"
+        "/var/lib/nixos"
+        "/var/lib/systemd/coredump"
+        "/var/lib/systemd/timers"
+        "/etc/NetworkManager/system-connections"
+        {
+          directory = "/var/lib/colord";
+          user = "colord";
+          group = "colord";
+          mode = "u=rwx,g=rx,o=";
+        }
+      ];
+      files = [
+        "/etc/machine-id"
+        {
+          file = "/etc/nix/id_rsa";
+          parentDirectory = {
+            mode = "u=rwx,g=,o=";
+          };
+        }
+      ];
+    };
   }
 )
