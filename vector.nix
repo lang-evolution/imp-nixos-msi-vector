@@ -1,6 +1,7 @@
 # Nix package config reference: https://mynixos.com/
 (
   {
+    config,
     pkgs,
     lib,
     system,
@@ -29,8 +30,8 @@
 
     # -------------------------- LOCALIZATION
 
-    # Select internationalisation properties.
     i18n.defaultLocale = "en_US.UTF-8";
+    services.chrony.enable = true; # automatic time configuration
 
     # -------------------------- PACKAGES
 
@@ -139,7 +140,6 @@
 
     # -------------------------- GRAPHICS
 
-    # Enable OpenGL
     hardware = {
       sane.enable = true;
       graphics = {
@@ -148,67 +148,47 @@
       };
     };
 
-    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+    # -------------------------- BOOT
 
-    # TODO
-    services.logind.settings.Login.HandleLidSwitch = "poweroff";
-
-    boot.initrd.availableKernelModules = [
-      "vmd"
-      "xhci_pci"
-      "thunderbolt"
-      "nvme"
-      "usb_storage"
-      "usbhid"
-      "sd_mod"
-      "rtsx_pci_sdmmc"
-    ];
-    boot.initrd.kernelModules = [ ];
-    boot.kernelModules = [
-      "kvm-intel"
-      "nvidia"
-      "nvidia-modeset"
-      "nvidia-uvm"
-      "nvidia-drm"
-    ];
-
-    boot.extraModulePackages = [ ];
-    boot.tmp.useTmpfs = true;
-
-    boot.kernelParams = [
-      "pcie_aspm=off"
-      "button.lid_init_state=open"
-      "video=efifb"
-      "video=vesafb"
-      "nvidia-drm.modeset=1"
-    ];
-
-    fileSystems."/home/" = {
-      device = "none";
-      fsType = "tmpfs";
-      options = [
-        "size=3G"
+    boot = {
+      kernel.sysctl."net.ipv4.ip_forward" = 1;
+      initrd.availableKernelModules = [
+        "vmd"
+        "xhci_pci"
+        "thunderbolt"
+        "nvme"
+        "usb_storage"
+        "usbhid"
+        "sd_mod"
+        "rtsx_pci_sdmmc"
       ];
-    };
-
-    fileSystems."/" = {
-      device = "/dev/mapper/nixos_data_project";
-      fsType = "ext4";
-    };
-
-    boot.initrd.luks.devices."nixos_data_project".device = "/dev/nvme0n1p2";
-
-    fileSystems."/boot" = {
-      device = "/dev/disk/by-label/nixos_boot";
-      fsType = "vfat";
-      options = [
-        "fmask=0077"
-        "dmask=0077"
+      initrd.kernelModules = [ ];
+      kernelModules = [
+        "kvm-intel"
+        "nvidia"
+        "nvidia-modeset"
+        "nvidia-uvm"
+        "nvidia-drm"
       ];
+      extraModulePackages = [ ];
+      kernelParams = [
+        "pcie_aspm=off"
+        "button.lid_init_state=open"
+        "video=efifb"
+        "video=vesafb"
+        "nvidia-drm.modeset=1"
+      ];
+
+      # Mount /tmp to ramdisk
+      tmp.useTmpfs = true;
     };
+
+    # -------------------------- CPU
 
     hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
-    nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+    # -------------------------- MISC
+
+    services.logind.settings.Login.HandleLidSwitch = "poweroff";
   }
 )
