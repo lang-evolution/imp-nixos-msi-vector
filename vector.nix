@@ -70,22 +70,23 @@
       ];
     };
 
+    fileSystems."/boot" = {
+      device = "/dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c";
+      fsType = "vfat";
+      options = [
+        "umask=0077"
+      ];
+    };
+
     fileSystems."/persistent" = {
       device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
       neededForBoot = true;
       fsType = "btrfs";
-      options = [ "subvol=persistent" ];
     };
 
     fileSystems."/nix" = {
-      device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
+      device = "/dev/disk/by-partuuid/21ac402a-c226-47df-8c6a-4cac3b991dc7";
       fsType = "btrfs";
-      options = [ "subvol=nix" ];
-    };
-
-    fileSystems."/boot" = {
-      device = "/dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c";
-      fsType = "vfat";
     };
 
     # -------------------------- USER
@@ -121,7 +122,7 @@
       };
       networkmanager = {
         enable = true;
-        # wifi.powersave = true;
+        wifi.powersave = true;
       };
     };
 
@@ -153,6 +154,9 @@
     # -------------------------- BOOT
 
     boot = {
+      loader.systemd-boot.enable = lib.mkForce true;
+      loader.efi.canTouchEfiVariables = true;
+
       kernel.sysctl."net.ipv4.ip_forward" = 1;
       initrd.availableKernelModules = [
         "vmd"
@@ -183,14 +187,6 @@
 
       # Mount /tmp to ramdisk
       tmp.useTmpfs = true;
-    };
-
-    boot.loader.limine = {
-      enable = true;
-      style = {
-        wallpaperStyle = "centered";
-        wallpapers = [ pkgs.nixos-artwork.wallpapers.recursive.gnomeFilePath ];
-      };
     };
 
     # -------------------------- CPU
