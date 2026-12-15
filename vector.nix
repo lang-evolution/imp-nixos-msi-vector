@@ -208,7 +208,7 @@
       enable = true;
       settings = {
         default_session = {
-          command = "${pkgs.bash}";
+          command = "${pkgs.bash}/bin/bash";
           user = "imp";
         };
       };
