@@ -10,10 +10,6 @@ to a tmpfs ramdisk, and runs a hardcoded bash expression `STARTUP_CMD` every sta
 
 * Keep the number of services as minimal as possible to reduce startup time.
 
-## TODO
-
-0. Add read only check before bootstrapping
-
 ## Usage
 
 ### 0) Get install tools through nix shell
