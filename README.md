@@ -34,5 +34,8 @@ sudo mkfs.ext4 /dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c
 ### 3) Install the operating system flake
 
 ```bash
-nixos-install --flake .#vector
+sudo mkdir -p /mnt/ad0eb812-d2c5-42b8-9b1e-846281cfecd1/{boot,nix} && \
+sudo mount /dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c /mnt/ad0eb812-d2c5-42b8-9b1e-846281cfecd1/boot && \
+sudo mount /dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c /mnt/ad0eb812-d2c5-42b8-9b1e-846281cfecd1/nix && \
+sudo nixos-install --flake .#vector --root /mnt/ad0eb812-d2c5-42b8-9b1e-846281cfecd1
 ```
