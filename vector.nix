@@ -10,6 +10,7 @@
     lib,
     system,
     modulesPath,
+    pkgs,
     ...
   }:
   {
@@ -201,6 +202,17 @@
     # -------------------------- MISC
 
     services.logind.settings.Login.HandleLidSwitch = "poweroff";
+
+    # Autologin as "imp" user
+    services.greetd = {
+      enable = true;
+      settings = {
+        default_session = {
+          command = "${pkgs.bash}";
+          user = "imp";
+        };
+      };
+    };
 
     # -------------------------- PERSISTENT DIRECTORIES
 
