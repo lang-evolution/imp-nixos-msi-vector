@@ -7,13 +7,17 @@
 (
   {
     config,
-    pkgs,
     lib,
     system,
+    modulesPath,
     ...
   }:
   {
     # -------------------------- NIX
+
+    imports = [
+      (modulesPath + "/installer/scan/not-detected.nix")
+    ];
 
     system.stateVersion = "27.05";
 
@@ -154,8 +158,9 @@
     # -------------------------- BOOT
 
     boot = {
-      loader.systemd-boot.enable = lib.mkForce true;
-      loader.efi.canTouchEfiVariables = true;
+      loader.limine.enable = true;
+      loader.systemd-boot.enable = false;
+      loader.timeout = 2;
 
       kernel.sysctl."net.ipv4.ip_forward" = 1;
       initrd.availableKernelModules = [
