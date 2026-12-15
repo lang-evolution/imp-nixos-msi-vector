@@ -1,6 +1,6 @@
 # Nix package config reference: https://mynixos.com/
 #
-# Follows: https://nixos.wiki/wiki/Impermanence
+# Follow the readme: https://github.com/nix-community/impermanence
 #
 # Useful: https://search.nixos.org
 #
@@ -64,28 +64,28 @@
       device = "none";
       fsType = "tmpfs";
       options = [
-        "size=3G"
+        "defaults"
+        "size=25%"
         "mode=755"
-      ]; # mode=755 so only root can write to those files
+      ];
     };
 
-    fileSystems."/home/imp" = {
-      device = "none";
-      fsType = "tmpfs";
-      options = [
-        "size=4G"
-        "mode=777"
-      ];
+    fileSystems."/persistent" = {
+      device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
+      neededForBoot = true;
+      fsType = "btrfs";
+      options = [ "subvol=persistent" ];
+    };
+
+    fileSystems."/nix" = {
+      device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
+      fsType = "btrfs";
+      options = [ "subvol=nix" ];
     };
 
     fileSystems."/boot" = {
       device = "/dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c";
       fsType = "vfat";
-    };
-
-    fileSystems."/nix" = {
-      device = "/dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c";
-      fsType = "ext4";
     };
 
     # -------------------------- USER
@@ -203,23 +203,13 @@
 
     # -------------------------- PERSISTENT DIRECTORIES
 
-    imports = [
-      "${
-        builtins.fetchTarball {
-          url = "https://github.com/nix-community/impermanence/archive/master.tar.gz";
-          sha256 = "0d5kqn1ymwwgwxf79vxvy7ywvnpc35ys5wzicgwjw2mrc5fxwi5k";
-        }
-      }/nixos.nix"
-    ];
-
-    environment.persistence."/nix/persist/system" = {
+    environment.persistence."/persistent" = {
       hideMounts = true;
       directories = [
         "/var/log"
         "/var/lib/bluetooth"
         "/var/lib/nixos"
         "/var/lib/systemd/coredump"
-        "/var/lib/systemd/timers"
         "/etc/NetworkManager/system-connections"
         {
           directory = "/var/lib/colord";
@@ -231,7 +221,7 @@
       files = [
         "/etc/machine-id"
         {
-          file = "/etc/nix/id_rsa";
+          file = "/var/keys/secret_file";
           parentDirectory = {
             mode = "u=rwx,g=,o=";
           };

@@ -3,11 +3,13 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    impermanence.url = "github:nix-community/impermanence";
   };
 
   outputs =
     {
       nixpkgs,
+      impermanence,
       ...
     }:
     let
@@ -24,6 +26,7 @@
         system = system;
         pkgs = pkgs;
         modules = [
+          impermanence.nixosModules.impermanence
           ./vector.nix
         ];
       };
