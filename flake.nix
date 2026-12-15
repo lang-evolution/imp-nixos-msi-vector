@@ -23,7 +23,7 @@
       nixosConfigurations.vector = nixpkgs.lib.nixosSystem {
         system = system;
         pkgs = pkgs;
-        module = [
+        modules = [
           ./vector.nix
         ];
       };

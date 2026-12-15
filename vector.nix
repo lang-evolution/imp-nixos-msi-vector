@@ -2,6 +2,8 @@
 #
 # Follows: https://nixos.wiki/wiki/Impermanence
 #
+# Useful: https://search.nixos.org
+#
 (
   {
     config,
@@ -37,12 +39,6 @@
     services.chrony.enable = true; # automatic time configuration
 
     # -------------------------- PACKAGES
-
-    environment.systemPackages = with pkgs; [
-      nmcli # wifi
-    ];
-
-    #
     #
     # Run additional packages inline with:
     #
@@ -58,6 +54,9 @@
     #  pijul $@
     # ```
     #
+
+    # environment.systemPackages = with pkgs; [
+    # ];
 
     # -------------------------- MOUNT POINTS
 
@@ -122,7 +121,7 @@
       };
       networkmanager = {
         enable = true;
-        wifi.powersave = true;
+        # wifi.powersave = true;
       };
     };
 
@@ -186,6 +185,14 @@
       tmp.useTmpfs = true;
     };
 
+    boot.loader.limine = {
+      enable = true;
+      style = {
+        wallpaperStyle = "centered";
+        wallpapers = [ pkgs.nixos-artwork.wallpapers.recursive.gnomeFilePath ];
+      };
+    };
+
     # -------------------------- CPU
 
     hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
@@ -197,7 +204,12 @@
     # -------------------------- PERSISTENT DIRECTORIES
 
     imports = [
-      "${builtins.fetchTarball "https://github.com/nix-community/impermanence/archive/master.tar.gz"}/nixos.nix"
+      "${
+        builtins.fetchTarball {
+          url = "https://github.com/nix-community/impermanence/archive/master.tar.gz";
+          sha256 = "0d5kqn1ymwwgwxf79vxvy7ywvnpc35ys5wzicgwjw2mrc5fxwi5k";
+        }
+      }/nixos.nix"
     ];
 
     environment.persistence."/nix/persist/system" = {
