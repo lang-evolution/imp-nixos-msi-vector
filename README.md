@@ -4,7 +4,7 @@ Basic idea: separate the hardware specific configuration,
 like drivers and kernel parameters and keep this repository's `*.nix` files
 as minimal as possible. 
 
-Also, to keep fragile custom configuration from accumulating, make directory
+Also, to keep fragile custom configuration from accumulating, make directories
 where persistence is not absolutely needed mounted to volatile memory so that the user must 
 put everything into version control and create nix flakes.
 
