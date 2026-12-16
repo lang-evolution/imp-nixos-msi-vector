@@ -2,10 +2,10 @@
 
 Basic idea: separate the hardware specific configuration,
 like drivers and kernel parameters and keep this repository's `*.nix` files
-as minimal as possible.
+as minimal as possible. 
 
-Also, to keep fragile custom configuration from accumulating, make the everything where persistence
-is not absolutely needed mounted to volatile memory so that the user must 
+Also, to keep fragile custom configuration from accumulating, make directory
+where persistence is not absolutely needed mounted to volatile memory so that the user must 
 put everything into version control and create nix flakes.
 
 __We do not want the user to manually manage binaries and configuration.__
@@ -14,7 +14,7 @@ We want the user to create nix flakes in version control and build everything wi
 and cache all builds in a nix binary cache.
 
 The nix caching system allows projects to be built remotely,
-and once for every version so that end users of packages do not
+and, once for every version, so that end users of packages do not
 need to build from scratch on every machine.
 
 ## Style Guide
@@ -81,10 +81,22 @@ export DEVICE=/dev/SOMETHING
 
 ### 5) Connect to the internet on the new installation
 
+This has to be done only once, since `/etc/NetworkManager/system-connections`
+is one of the few persisted exception directories.
+
 ```bash
 nmcli device wifi list
 
-nmcli device wifi connect <SSID> password <Password>
+nmcli device wifi connect SOME_SSID_HERE password SOME_PASSWORD_HERE
 ```
 
-### 6) Connect to the internet
+### 6) Run the desired UI environment flake
+
+You need to do this on every start.
+To switch environments, simply specify another nix package.
+
+You now have a fresh environment on every boot.
+
+```bash
+nix run SOMETHING_WITH/FLAKE.NIX#OPTIONAL_OUTPUT_PATH
+```
