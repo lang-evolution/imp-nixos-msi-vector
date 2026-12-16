@@ -1,14 +1,30 @@
 # MSI Vector Intel/Nvidia - Minimal Impermanent NixOS
 
-It installs drivers and hardware specific configuration for
-the Intel and Nvidia based MSI vector laptop using a nix os flake.
+Basic idea: separate the hardware specific configuration,
+like drivers and kernel parameters and keep this repository's `*.nix` files
+as minimal as possible.
 
-It boots to terminal with the root `/` directory mounted
-to a tmpfs ramdisk, and runs a hardcoded bash expression `STARTUP_CMD` every startup.
+Also, to keep fragile custom configuration from accumulating, make the everything where persistence
+is not absolutely needed mounted to volatile memory so that the user must 
+put everything into version control and create nix flakes.
+
+__We do not want the user to manually manage binaries and configuration.__
+
+We want the user to create nix flakes in version control and build everything with nix,
+and cache all builds in a nix binary cache.
+
+The nix caching system allows projects to be built remotely,
+and once for every version so that end users of packages do not
+need to build from scratch on every machine.
 
 ## Style Guide
 
 * Keep the number of services as minimal as possible to reduce startup time.
+* Anything not strictly hardware-specific, like editor configurations, do not go here.
+
+## Resources
+
+* [https://search.nixos.org]() contains references for packages names and config options
 
 ## Usage
 
@@ -40,8 +56,7 @@ export DEVICE=/dev/SOMETHING
   set -ex # Exit on error and print commands
   ls "$DEVICE"
   echo -e "size=128M,type=uefi,uuid=8c972c04-1fe8-4df8-8f43-28ec96c7bc5c,bootable\nsize=32G,type=linux,uuid=77bdbc60-3677-491e-a167-410a0e7c3c7c\nsize=+,type=linux,uuid=21ac402a-c226-47df-8c6a-4cac3b991dc7" | sudo sfdisk --wipe always "$DEVICE"
-  sleep 2
-  sudo mkfs.fat -F 32 -I /dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c
+  sleep 2  sudo mkfs.fat -F 32 -I /dev/disk/by-partuuid/8c972c04-1fe8-4df8-8f43-28ec96c7bc5c
   sudo mkfs.btrfs -f /dev/disk/by-partuuid/77bdbc60-3677-491e-a167-410a0e7c3c7c 
   sudo mkfs.btrfs -f /dev/disk/by-partuuid/21ac402a-c226-47df-8c6a-4cac3b991dc7 
 )
@@ -61,3 +76,15 @@ export DEVICE=/dev/SOMETHING
   sudo nixos-install --flake .#vector --cores 0 --root /mnt/ad0eb812-d2c5-42b8-9b1e-846281cfecd1
 )
 ```
+
+### 4) Reboot, and select the correct bootloader in the bios
+
+### 5) Connect to the internet on the new installation
+
+```bash
+nmcli device wifi list
+
+nmcli device wifi connect <SSID> password <Password>
+```
+
+### 6) Connect to the internet
